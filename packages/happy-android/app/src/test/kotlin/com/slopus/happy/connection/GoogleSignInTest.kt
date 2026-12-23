@@ -1,6 +1,9 @@
 package com.slopus.happy.connection
 
 import androidx.credentials.PasswordCredential
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialUnknownException
+import androidx.credentials.exceptions.NoCredentialException
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import org.junit.Assert.assertEquals
@@ -21,5 +24,20 @@ class GoogleSignInTest {
     @Test
     fun anythingElseIsAFailure() {
         assertEquals(GoogleCredential.Failed, GoogleSignIn.read(PasswordCredential("person", "secret")))
+    }
+
+    /** Play services' refusal of an app whose signing SHA-1 it doesn't know comes as a cancel: the browser's sign-in, not silence. */
+    @Test
+    fun aRefusedSigningKeyGoesToTheBrowserNotACancel() {
+        assertEquals(GoogleCredential.Unavailable, GoogleSignIn.outcome(GetCredentialCancellationException("[16] Account reauth failed.")))
+        assertEquals(GoogleCredential.Unavailable, GoogleSignIn.outcome(GetCredentialUnknownException("[28444] Developer console is not set up correctly.")))
+    }
+
+    @Test
+    fun theSheetClosedIsACancelAndOtherErrorsKeepTheirMeaning() {
+        assertEquals(GoogleCredential.Cancelled, GoogleSignIn.outcome(GetCredentialCancellationException("activity is cancelled by the user.")))
+        assertEquals(GoogleCredential.Cancelled, GoogleSignIn.outcome(GetCredentialCancellationException()))
+        assertEquals(GoogleCredential.Unavailable, GoogleSignIn.outcome(NoCredentialException("No credentials available")))
+        assertEquals(GoogleCredential.Failed, GoogleSignIn.outcome(GetCredentialUnknownException("[8] Internal error")))
     }
 }

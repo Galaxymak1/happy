@@ -1029,7 +1029,7 @@ private fun CloudServers(graph: AppGraph, account: CloudAccount, nav: NavHostCon
         if (!openAuthTab(context, authTab, account.browserUrl(provider, continuingGoogle), dark)) account.browserGivenUp()
     }
     CloudBrowserReturn(account)
-    // Google's own sheet; with no Google account or Play services here, Google's sign-in in the Auth Tab instead.
+    // Google's own sheet; with no Google account or Play services here, or a Google that refuses this build's key, Google's sign-in in the Auth Tab instead.
     val google = remember { GoogleSignIn() }
     val scope = rememberCoroutineScope()
     val accounts by graph.agentConnections.accounts.collectAsStateWithLifecycle()

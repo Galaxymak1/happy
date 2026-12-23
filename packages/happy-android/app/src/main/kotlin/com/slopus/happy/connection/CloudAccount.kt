@@ -393,7 +393,8 @@ class CloudAccount(
      * welcome waits ([CloudAccountState.Finishing]) from the sheet's opening
      * to the answer; a cancel goes back to signed out, saying nothing. Returns
      * false when the phone had no Google sign-in to offer (no account, no
-     * Google Play services), for the browser's instead.
+     * Google Play services, or one that refuses this app's signing key), for
+     * the browser's instead.
      */
     suspend fun signInWithGoogle(credential: suspend (nonce: String) -> GoogleCredential): Boolean {
         // A second press before the first one's sheet: that one goes on.
